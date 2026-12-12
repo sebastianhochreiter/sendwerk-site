@@ -2,6 +2,11 @@
 
 Static landing page for Sendwerk, published with GitHub Pages.
 
+The layout follows the calm, full bleed hero with a single white upload card
+that SwissTransfer uses: one clear action, a small set of reassuring points,
+then long form sections. The mountains are an SVG drawn for this page, not a
+photo, so there is no licence question and no image request.
+
 One file, `index.html`, no build step, no external assets, no web fonts, no
 tracking, no cookies. Edit the text, push, done.
 
