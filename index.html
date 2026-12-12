@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendwerk · Dateien senden, die wirklich ankommen</title>
+<meta name="description" content="Sendwerk ist ein Dateitransfer für große Dateien: ein statisches Binary, gestreamte Downloads, Speicher auf Platte oder in S3. Kein PHP, kein Interpreterspiel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Cpath d='M10 12h12l-4 5 4 5H10z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#151a1f; --muted:#5c6673; --line:#e2e6eb; --bg:#f6f7f9;
+    --card:#fff; --accent:#1f5eff; --accent-soft:#eef3ff; --ok:#137a3f;
+    --radius:14px; --max:1040px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible{outline:3px solid #9db8ff;outline-offset:2px;border-radius:6px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+  header{border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .wordmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.2px;text-decoration:none;color:var(--ink)}
+  .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+  .mark svg{width:16px;height:16px;fill:#fff}
+  nav{display:flex;align-items:center;gap:22px;font-size:15px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  .button{display:inline-block;padding:11px 16px;border-radius:10px;background:var(--accent);color:#fff;
+    font-weight:600;text-decoration:none;border:1px solid var(--accent)}
+  .button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .hero{padding:76px 0 40px}
+  .kicker{color:var(--accent);font-weight:650;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:clamp(34px,5.2vw,56px);line-height:1.08;letter-spacing:-1.4px;margin:0 0 18px;max-width:19ch}
+  .lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:62ch;margin:0 0 28px}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:56px 0 0}
+  .number{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .number strong{display:block;font-size:30px;letter-spacing:-.8px}
+  .number span{color:var(--muted);font-size:14px}
+  section{padding:56px 0}
+  h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.6px;margin:0 0 10px}
+  .sub{color:var(--muted);max-width:66ch;margin:0 0 30px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card h3{font-size:17px;margin:0 0 8px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  ul.clean{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+  ul.clean li{padding-left:26px;position:relative;color:var(--muted)}
+  ul.clean li b{color:var(--ink);font-weight:600}
+  ul.clean li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:8px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .row{display:flex;gap:18px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .badge{font-size:12px;font-weight:650;padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .badge.done{background:#e8f6ee;color:#0f6a37}
+  .badge.next{background:var(--accent-soft);color:#1b47b8}
+  footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:820px){
+    .grid,.numbers{grid-template-columns:1fr}
+    ul.clean{grid-template-columns:1fr}
+    nav a:not(.button){display:none}
+    .hero{padding:48px 0 24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="wordmark" href="#top">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16l-6 5 6 5H4z"/></svg></span>
+      Sendwerk
+    </a>
+    <nav>
+      <a href="#warum">Warum</a>
+      <a href="#funktionen">Funktionen</a>
+      <a href="#status">Status</a>
+      <a class="button" href="https://github.com/sebastianhochreiter/sendwerk">Auf GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <p class="kicker">Dateitransfer, neu gedacht</p>
+    <h1>Große Dateien, die einfach ankommen.</h1>
+    <p class="lead">Sendwerk verschickt Dateien bis in den Gigabyte-Bereich: in Stücken hochgeladen, wiederaufnehmbar, per Link oder Mail zugestellt. Ein einziges statisches Binary, kein PHP, kein Interpreter, kein Datenbankserver.</p>
+    <div class="actions">
+      <a class="button" href="#funktionen">Was es kann</a>
+      <a class="button ghost" href="#warum">Warum es anders ist</a>
+    </div>
+
+    <div class="numbers">
+      <div class="number"><strong>18 MB</strong><span>Speicher bei 100 gleichzeitigen Downloads einer 20-MB-Datei, gemessen auf der Testinstanz</span></div>
+      <div class="number"><strong>10 MB</strong><span>das ganze Programm, ein Binary ohne Laufzeitumgebung</span></div>
+      <div class="number"><strong>6 MB</strong><span>Verbrauch im Leerlauf, ohne Datenbankprozess daneben</span></div>
+    </div>
+  </div>
+
+  <section id="warum">
+    <div class="wrap">
+      <h2>Warum Sendwerk</h2>
+      <p class="sub">Die meisten Dateidienste sind gewachsen: Webserver, Skriptsprache, Datenbank, Erweiterungen. Sendwerk ist bewusst klein gebaut, weil jedes Teil weniger auch ein Teil weniger ist, das ausfallen oder gepatcht werden muss.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Downloads werden gestreamt</h3>
+          <p>Eine Datei wird Stück für Stück gelesen, ausgeliefert und sofort wieder freigegeben. Der Speicher wächst nicht mit der Dateigröße und nicht mit der Zahl der Empfänger.</p>
+        </div>
+        <div class="card">
+          <h3>Ein Binary, kein Stack</h3>
+          <p>Kein PHP-FPM, kein Composer, kein Composer-Update um drei Uhr nachts. Eine Datei, eine Dienstkonfiguration, ein Neustart in Millisekunden.</p>
+        </div>
+        <div class="card">
+          <h3>Speicher, wo er hingehört</h3>
+          <p>Dateien liegen auf der Platte oder in einem S3-kompatiblen Bucket: Garage, MinIO, Hetzner, R2, Bunny, AWS. Umstellen geht über Umgebungsvariablen, ohne Neuprogrammierung.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funktionen">
+    <div class="wrap">
+      <h2>Was drin ist</h2>
+      <p class="sub">Der Alltag eines Transfers, vollständig: hochladen, unterbrechen, fortsetzen, teilen, nachvollziehen, aufräumen.</p>
+      <div class="panel">
+        <ul class="clean">
+          <li><b>Stückweiser Upload</b> mit Wiederaufnahme nach Verbindungsabbruch</li>
+          <li><b>Mehrere Dateien</b> pro Transfer, Größe und Fortschritt je Datei</li>
+          <li><b>Ablaufdatum</b> und <b>Download-Limit</b> pro Transfer</li>
+          <li><b>Link und Mail</b> an einen oder mehrere Empfänger</li>
+          <li><b>ZIP-Download</b> für mehrere Dateien auf einmal</li>
+          <li><b>Konten</b> mit Passwort, Argon2id, Sitzungen</li>
+          <li><b>Meine Transfers</b> mit Downloads, Erneut-Senden und Löschen</li>
+          <li><b>Verwaltung</b> mit Kontingenten, Sperren und Protokoll</li>
+          <li><b>Rückmeldung</b> per Mail bei Download und vor Ablauf</li>
+          <li><b>S3 oder Platte</b>, umschaltbar ohne Codeänderung</li>
+          <li><b>Deutsch und Englisch</b> in der Oberfläche</li>
+          <li><b>Automatisches Aufräumen</b> abgelaufener Transfers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2>Ehrlicher Stand</h2>
+      <p class="sub">Sendwerk läuft, ist aber noch nicht fertig. Was hier steht, ist getestet, nicht geplant.</p>
+      <div class="panel">
+        <div class="row"><span class="badge done">fertig</span><p style="margin:0">Upload, Fortsetzen, Download, ZIP, Mail, Konten, Panel, Verwaltung, S3, Aufräumen, Deutsch und Englisch.</p></div>
+        <div class="row"><span class="badge next">als Nächstes</span><p style="margin:0">Anmeldung über SAML und OIDC für Hochschulen, Verschlüsselung im Browser, Gutscheine für Gast-Uploads.</p></div>
+        <div class="row"><span class="badge next">später</span><p style="margin:0">Mehrsprachige Vorlagen, Mandantenfähigkeit, Lasttests mit echten Dateien jenseits von 10 GB.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="panel" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 6px">Für Hochschulen, Vereine und Betriebe</h2>
+          <p class="sub" style="margin:0">Ein Dienst, den man erklären kann: ein Binary, ein Datenverzeichnis, ein Bucket. Der Quellcode ist vollständig einsehbar, die Lizenz ist BSD-3.</p>
+        </div>
+        <a class="button" href="https://github.com/sebastianhochreiter/sendwerk">Quellcode ansehen</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Sendwerk · BSD-3-Clause · gebaut in Wien</span>
+    <span>Kein Tracking, keine externen Schriften, keine Cookies für Werbung.</span>
+  </div>
+</footer>
+</body>
+</html>
